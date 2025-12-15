@@ -137,7 +137,7 @@ We create a rectangular plate with two circular notches on its sides using `gmsh
 
 def generate_notched_plate(W, H, R, mesh_size):
     import gmsh
-    from dolfinx.io.gmshio import model_to_mesh
+    from dolfinx.io.gmsh import model_to_mesh
 
     gmsh.initialize()
     gmsh.option.setNumber("General.Terminal", 0)  # to disable meshing info
@@ -189,7 +189,7 @@ def generate_notched_plate(W, H, R, mesh_size):
 
         gmsh.model.mesh.generate(gdim)
 
-        domain, markers, facets = model_to_mesh(
+        mesh_data = model_to_mesh(
             gmsh.model,
             mesh_comm,
             model_rank,
@@ -197,7 +197,7 @@ def generate_notched_plate(W, H, R, mesh_size):
         )
 
     gmsh.finalize()
-    return domain, markers, facets
+    return mesh_data.mesh, mesh_data.cell_tags, mesh_data.facet_tags
 ```
 
 We generate the mesh and define the different physical constants for the problem.
@@ -368,7 +368,7 @@ We now define the relevant function spaces associated with the discretization of
 
 ```{code-cell} ipython3
 # P2 interpolation for velocity
-V = fem.functionspace(domain, ("CG", 2, (2,)))
+V = fem.functionspace(domain, ("Lagrange", 2, (2,)))
 Vuy, _ = V.sub(1).collapse()
 Vepsp = fem.functionspace(domain, ("DG", 1, (4,)))
 Vp,_ = Vepsp.sub(0).collapse()
@@ -432,11 +432,11 @@ for i, t in enumerate(t_list[1:]):
     prob.parameters["log_level"] = 0
     prob.optimize()
 
-    p.vector.copy(p_old.vector)
-    epsp.vector.copy(epsp_old.vector)
+    p.x.petsc_vec.copy(p_old.x.petsc_vec)
+    epsp.x.petsc_vec.copy(epsp_old.x.petsc_vec)
 
     sigma = sig(eps_el)
-    sig_exp = fem.Expression(sigma[1, 1], Vp.element.interpolation_points())
+    sig_exp = fem.Expression(sigma[1, 1], Vp.element.interpolation_points)
     sigyy.interpolate(sig_exp)
 
 

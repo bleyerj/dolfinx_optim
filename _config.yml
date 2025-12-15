@@ -20,7 +20,7 @@ latex:
 
 # Add a bibtex file so that we can create citations
 bibtex_bibfiles:
-  - references.bib
+  - ./docs/references.bib
 
 # Information about where the book exists on the web
 # repository:
@@ -32,7 +32,8 @@ exclude_patterns: [
     ...,
     docs/index.md,
     README.md,
-    "**/*.ipynb"]
+    "**/*.ipynb",
+    "*.pytest_cache"]
 
 # Sphinx configuration for custom theme
 sphinx:
@@ -58,7 +59,12 @@ sphinx:
   - 'sphinx.ext.viewcode'
   - 'sphinx.ext.autosummary'
   - 'docs.remove_docstring' # remove module docstring
-    
+  - 'sphinx.ext.intersphinx'
+  - "sphinx_codeautolink"
+
+
+
+
 parse:
   myst_enable_extensions:
     - "amsmath"
